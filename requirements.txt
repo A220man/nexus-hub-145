@@ -1,0 +1,8 @@
+# nexus-hub-145 core requirements
+# Voice TTS dependencies (installed via setup.sh deps voice)
+# kokoro-onnx phonemizer espeakng-loader faster-whisper av
+
+# Core deps for the skeleton
+python-multipart
+fastapi
+uvicorn
