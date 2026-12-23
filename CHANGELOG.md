@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.0.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -14,6 +18,13 @@ Partial code published for continued development. Known issues: STATUS.md.
   - `scripts/setup.sh`: Added `deps voice` target with self-check that verifies 140 espeak languages are supported
   - `tools/fetch.sh voice`: Added voice model fetch placeholder
 
+### Fixed
+- Windows non-ASCII path handling in _fix_espeak_data_path() (issue #74):
+  - The function now attempts to convert non-ASCII paths to 8.3 short names
+    via GetShortPathNameW, preventing the "Illegal byte sequence" error
+    when espeak-ng processes paths with non-ASCII characters (e.g., Portuguese
+    user folders like "Usuário")
+  - The fix is conditional on os.name == "nt", so on Linux/macOS behavior is unchanged
 ### Changed
 - Updated project structure with core/tts, scripts, tools directories
 - Updated PLAN.md with phase-based roadmap
