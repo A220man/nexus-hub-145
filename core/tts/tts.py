@@ -28,8 +28,19 @@ def _fix_espeak_data_path():
         root = str(data.parent)
         if os.name == "nt" and not root.isascii():
             # Windows: use 8.3 short name via GetShortPathNameW
-            # (pure Python fallback - on Windows the short name approach)
-            pass
+            # to avoid espeak-ng exit with non-ASCII paths (issue #74)
+            try:
+                import ctypes
+                kernel32 = ctypes.windll.kernel32
+                buf_size = 260
+                short_path = ctypes.create_buffer(buf_size)
+                result = kernel32.GetShortPathNameW(
+                    ctypes.c_wchar_p(root), short_path, buf_size
+                )
+                if result > 0:
+                    root = short_path.value
+            except Exception:
+                pass
         # Set ESPEAK_DATA_PATH to the parent directory (espeak-ng-data's parent)
         # This makes espeak honor the environment variable instead of the path argument
         os.environ.setdefault("ESPEAK_DATA_PATH", root)
