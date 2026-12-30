@@ -20,7 +20,18 @@ import subprocess
 # causes espeak to exit with code 1 (no traceback).
 
 def _fix_espeak_data_path():
-    """Fix espeak-ng data path for phonemizer >= 3.4 compatibility."""
+    """Fix espeak-ng data path for phonemizer >= 3.4 compatibility.
+
+    Sets ESPEAK_DATA_PATH to the parent of espeak-ng-data and nulls
+    get_data_path so phonemizer falls back to the environment variable
+    default (honored by espeak-ng builds).  On Windows, attempts to convert
+    non-ASCII paths to 8.3 short names to avoid "Illegal byte sequence"
+    errors.
+
+    This is best-effort: if espeakng_loader is not yet installed the
+    function silently returns and the fix will be re-applied when speak()
+    is next called.
+    """
     try:
         import espeakng_loader
         data = pathlib.Path(espeakng_loader.get_data_path())
@@ -47,6 +58,17 @@ def _fix_espeak_data_path():
         # Null out get_data_path so phonemizer uses the environment variable default
         # (phonemizer documents set_data_path(None) as "restore the default behavior")
         espeakng_loader.get_data_path = lambda: None
+
+        # Verify the fix: phonemizer should now report 140 supported languages
+        from phonemizer.backend import EspeakBackend
+        n = len(EspeakBackend.supported_languages())
+        if n != 140:
+            import sys
+            print(
+                f"WARNING: _fix_espeak_data_path() did not achieve expected 140 languages "
+                f"(got {n}), data path fix may not be effective",
+                file=sys.stderr,
+            )
     except ImportError:
         # espeakng_loader not yet installed; fix will run when it is
         pass
